@@ -1,0 +1,88 @@
+{
+  "name": "dsh-skydive-lite-plugin",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness 桌面插件，支持悬浮输入、气泡回复和屏幕标注，复用内置的 Computer Use。",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./package.json": "./package.json",
+    "./icon": "./icon.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./client": "./client.js"
+  },
+  "icon": "./icon.svg",
+  "os": [
+    "darwin"
+  ],
+  "cpu": [
+    "arm64"
+  ],
+  "engines": {
+    "dsh": "0.4.0-rc.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-agent": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-tool-registry-native": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-cua": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-user-questions": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-tool-bash": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-tool-cordis": "0.4.0-rc.1"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-agent": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-tool-registry-native": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-cua": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-user-questions": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-tool-bash": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-tool-cordis": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build": "bash native/build.sh",
+    "test:host": "node --test test/*.integration.mjs",
+    "pack:plugin": "node scripts/pack.mjs"
+  },
+  "files": [
+    "src",
+    "bin",
+    "native",
+    "test",
+    "README.md",
+    "LICENSE",
+    "icon.svg",
+    "cordis.patch.yml",
+    "client.js",
+    "scripts/pack.mjs"
+  ],
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WhyChaos/dsh-skydive-lite-plugin.git"
+  },
+  "homepage": "https://github.com/WhyChaos/dsh-skydive-lite-plugin#readme"
+}

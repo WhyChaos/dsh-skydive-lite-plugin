@@ -1,0 +1,60 @@
+name: 构建插件并准备发行版
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: 核对版本和平台
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          version=$(node -p "require('./package.json').version")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "v$version"
+          fi
+      - name: 编译、测试并打包
+        run: |
+          npm run build
+          npm test
+          npm run pack:plugin
+      - name: 验证插件、许可证及演示文件
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd dist && shasum -a 256 -c *.tgz.sha256)
+          unpack=$(mktemp -d)
+          tar -xzf dist/*.tgz -C "$unpack"
+          cmp LICENSE "$unpack/package/LICENSE"
+          codesign --verify --strict "$unpack/package/bin/SkydiveLite.app"
+          "$unpack/package/bin/SkydiveLite.app/Contents/MacOS/SkydiveLite" --self-test
+          cp docs/demo/index.html dist/dsh-skydive-lite-plugin-demo.html
+      - name: 创建 GitHub Release 草稿
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
+            --title "dsh-skydive-lite-plugin $GITHUB_REF_NAME" \
+            --notes "适用于 Apple 芯片 Mac。下载 .tgz 安装包或 .html 离线演示。辅助程序采用临时签名，未经 Apple 公证。" \
+            dist/*.tgz dist/*.tgz.sha256 dist/dsh-skydive-lite-plugin-demo.html
